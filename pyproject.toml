@@ -144,6 +144,7 @@ ignore = [
   "PLR2004", # Just annoying, not really useful
   "PLR0913", # Too many arguments
   "TC001",
+  "CPY001", # Copyright notice in header
 ]
 select = ["ALL"]
 
