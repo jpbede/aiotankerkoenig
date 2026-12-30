@@ -10,6 +10,7 @@ from syrupy import SnapshotAssertion
 from aiotankerkoenig import (
     GasType,
     Sort,
+    Status,
     Tankerkoenig,
     TankerkoenigConnectionError,
     TankerkoenigConnectionTimeoutError,
@@ -196,6 +197,39 @@ async def test_prices(
         )
         == snapshot
     )
+
+
+async def test_prices_unavailable(
+    responses: aiointercept,
+    tankerkoenig_client: Tankerkoenig,
+) -> None:
+    """Test prices for stations without a fuel type or without any prices."""
+    responses.get(
+        f"{TANKERKOENIG_ENDPOINT}/json/prices.php?apikey=abc123&ids=60c0eefa-d2a8-4f5c-82cc-b5244ecae955,446bdcf5-9f75-47fc-9cfa-2c3d6fda1c3b,44444444-4444-4444-4444-444444444444",
+        status=200,
+        body=load_fixture("prices_unavailable.json"),
+    )
+    prices = await tankerkoenig_client.prices(
+        station_ids=[
+            "60c0eefa-d2a8-4f5c-82cc-b5244ecae955",
+            "446bdcf5-9f75-47fc-9cfa-2c3d6fda1c3b",
+            "44444444-4444-4444-4444-444444444444",
+        ],
+    )
+
+    diesel_only = prices["60c0eefa-d2a8-4f5c-82cc-b5244ecae955"]
+    assert diesel_only.status is Status.OPEN
+    assert diesel_only.e5 is None
+    assert diesel_only.e10 is None
+    assert diesel_only.diesel == 1.189
+
+    assert prices["446bdcf5-9f75-47fc-9cfa-2c3d6fda1c3b"].status is Status.CLOSED
+
+    no_prices = prices["44444444-4444-4444-4444-444444444444"]
+    assert no_prices.status is Status.NO_PRICES
+    assert no_prices.e5 is None
+    assert no_prices.e10 is None
+    assert no_prices.diesel is None
 
 
 async def test_timeout(

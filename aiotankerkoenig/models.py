@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import re
-from typing import Any, Self
+from typing import Any, Literal, Self
 
 from mashumaro import field_options
 from mashumaro.mixins.orjson import DataClassORJSONMixin
@@ -104,11 +104,27 @@ class Station:
     distance: float | None = field(metadata=field_options(alias="dist"), default=None)
 
 
+def _deserialize_price(value: float | Literal[False] | None) -> float | None:
+    """Return None for a fuel type the station does not offer (sent as false)."""
+    if value is None or value is False:
+        return None
+    return float(value)
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PriceInfo:
     """Class representing a station price info."""
 
     status: Status = Status.UNKNOWN
-    e5: float | None = None
-    e10: float | None = None
-    diesel: float | None = None
+    e5: float | None = field(
+        metadata=field_options(deserialize=_deserialize_price),
+        default=None,
+    )
+    e10: float | None = field(
+        metadata=field_options(deserialize=_deserialize_price),
+        default=None,
+    )
+    diesel: float | None = field(
+        metadata=field_options(deserialize=_deserialize_price),
+        default=None,
+    )

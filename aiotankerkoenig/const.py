@@ -25,4 +25,5 @@ class Status(StrEnum):
 
     OPEN = "open"
     CLOSED = "closed"
+    NO_PRICES = "no prices"
     UNKNOWN = "unknown"

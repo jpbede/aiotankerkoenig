@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "license": "CC BY 4.0 -  https://creativecommons.tankerkoenig.de",
+  "data": "MTS-K",
+  "prices": {
+    "60c0eefa-d2a8-4f5c-82cc-b5244ecae955": {
+      "status": "open",
+      "e5": false,
+      "e10": false,
+      "diesel": 1.189
+    },
+    "446bdcf5-9f75-47fc-9cfa-2c3d6fda1c3b": {
+      "status": "closed"
+    },
+    "44444444-4444-4444-4444-444444444444": {
+      "status": "no prices"
+    }
+  }
+}
